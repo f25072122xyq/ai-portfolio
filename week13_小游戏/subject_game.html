@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成语接龙·华文小助手</title>
+    <style>
+        /* 样式段：手工修改 1 - 现代化 UI 与动画 */
+        body {
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            width: 450px;
+            transition: transform 0.3s ease;
+        }
+        .container:hover {
+            transform: translateY(-5px);
+        }
+        h1 { color: #4a5568; margin-bottom: 20px; }
+        #emoji-area {
+            font-size: 70px;
+            height: 80px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+        #box {
+            font-size: 32px;
+            color: #2d3748;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 20px;
+            background: #edf2f7;
+            border-radius: 12px;
+            letter-spacing: 4px;
+        }
+        .input-group { display: flex; gap: 10px; justify-content: center; }
+        input {
+            padding: 12px 15px;
+            font-size: 18px;
+            border: 2px solid #cbd5e0;
+            border-radius: 10px;
+            outline: none;
+            width: 60%;
+            transition: border-color 0.3s;
+        }
+        input:focus { border-color: #667eea; }
+        button {
+            padding: 12px 25px;
+            font-size: 18px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        button:hover { background: #5a67d8; }
+        #tip {
+            color: #e53e3e;
+            font-weight: bold;
+            margin-top: 20px;
+            height: 25px;
+            font-size: 16px;
+        }
+        #score {
+            font-size: 20px;
+            color: #38a169;
+            margin-top: 25px;
+            font-weight: bold;
+            border-top: 1px dashed #e2e8f0;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>成语接龙·华文小助手</h1>
+        
+        <!-- 结构段：手工修改 2 - 增加表情容器与输入框 -->
+        <div id="emoji-area">🤔</div>
+        <div id="box">愚公移山</div>
+        <div class="input-group">
+            <input id="ans" placeholder="输入一个成语" autocomplete="off">
+            <button onclick="check()">提交</button>
+        </div>
+        
+        <p id="tip"></p >
+        <p id="score">得分：0</p >
+    </div>
+
+    <script>
+        // 扩充成语库，避免接不下去
+        const idiomLibrary = [
+            "山清水秀", "秀外慧中", "中流砥柱", "柱石之坚", "坚不可摧",
+            "摧枯拉朽", "朽木不可雕", "雕虫小技", "技高一筹", "筹谋划策",
+            "策马奔腾", "腾云驾雾", "雾里看花", "花好月圆", "圆圆满满",
+            "满腹经纶", "纶音佛语", "语重心长", "长治久安", "安居乐业",
+            "业精于勤", "勤能补拙", "拙嘴笨舌", "舌战群儒", "儒家经典",
+            "典章制度", "度日如年", "年富力强", "强词夺理", "理直气壮",
+            "壮志凌云", "云开雾散", "散兵游勇", "勇往直前", "前程似锦",
+            "锦上添花", "花红柳绿", "绿水青山", "山穷水尽", "尽善尽美",
+            "美中不足", "足智多谋", "谋事在人", "人定胜天", "天壤之别",
+            "别具一格", "格物致知", "知难而退", "退避三舍", "舍己为人"
+        ];
+
+        let last = "山";
+        let score = 0;
+        let used = ["愚公移山"];
+        
+        // 情绪标签与映射
+        const emojiMap = {
+            "encourage": "😊", // 鼓励
+            "correct": "😡",   // 纠错
+            "explain": "🧑‍🏫"  // 讲解
+        };
+
+        const emojiArea = document.getElementById('emoji-area');
+        const tipEl = document.getElementById('tip');
+
+        function check() {
+            let inputEl = document.getElementById('ans');
+            let w = inputEl.value.trim();
+
+            // 逻辑段：手工修改 3 - 情绪标签驱动形象（M2定稿）
+            if(!w){ 
+                showTip("请输入一个成语", "correct"); return; 
+            }
+            if(w.length !== 4){ 
+                showTip("成语一般为4个字，请检查", "correct"); return; 
+            }
+            if(used.indexOf(w) >= 0){ 
+                showTip("这个成语已经用过啦，换一个", "correct"); return; 
+            }
+            
+            if(w[0] === last){          
+                score += 10;
+                used.push(w);
+                last = w[w.length - 1];   
+                
+                // 答对了：鼓励情绪
+                showTip("✓ 接对了！", "encourage");
+                document.getElementById('box').innerText = w; 
+                document.getElementById('score').innerText = "得分：" + score;
+                inputEl.value = ""; 
+            } else {
+                // 答错了：讲解情绪（提示规则）
+                showTip("✗ 接龙失败，首字必须是「" + last + "」", "explain");
+            }
+        }
+
+        // 统一的反馈函数（包含降级路径 L0）
+        function showTip(message, emotionType) {
+            tipEl.innerText = message;
+            
+            // 尝试加载表情（L1 形象），如果设备不支持则降级为纯文本
+            if (emojiMap[emotionType]) {
+                emojiArea.innerText = emojiMap[emotionType];
+            } else {
+                emojiArea.innerText = "❓"; // 降级兜底
+            }
+        }
+    </script>
+</body>
+</html>
