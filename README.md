@@ -1,3 +1,18 @@
+# 国际中文教学助手 Capstone v2.0
+
+## 安装
+python -m pip install -r requirements.txt
+
+## 启动
+cd week15_部署
+python -m streamlit run app.py
+
+## 已知限制
+- 云端多模态需联网并配置 .env 密钥，密钥不入仓。
+- 语音 ASR/TTS 因免费额度限制未全部实测。
+- 本演示以备课方案生成为主线，整合 RAG 与多步规划
+
+——————————————————————
 # ai-portfolio
 
 ## 个人作品集仓库
